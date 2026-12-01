@@ -125,11 +125,41 @@ button:focus-visible {
 }
 
 .tarot-topbar .chrome-btn {
-  height: 26px;
+  height: 22px;
+  gap: 5px;
+  padding: 0 8px;
+  border-radius: 5px;
+  font-size: 11px;
+  line-height: 1;
+}
+
+.tarot-topbar .chrome-btn svg {
+  width: 12px;
+  height: 12px;
+}
+
+.tarot-topbar .keycap {
+  height: 14px;
+  padding: 0 4px;
+  font-size: 9px;
+}
+
+.tarot-topbar .locale-pill {
+  height: 22px;
+  padding: 1px;
+  border-radius: 5px;
 }
 
 .tarot-topbar .locale-opt {
-  height: 20px;
+  height: 18px;
+  padding: 0 6px;
+  font-size: 10px;
+  line-height: 1;
+}
+
+.tarot-topbar .topbar-tab {
+  padding: 0 12px;
+  font-size: 12px;
 }
 
 /* Older Block builds do not provide the insets. */
@@ -291,8 +321,9 @@ button:focus-visible {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 46px;
-  padding: 0 20px;
+  height: 34px;
+  flex-shrink: 0;
+  padding: 0 16px;
   border-radius: 8px;
   font-size: 13px;
   white-space: nowrap;
@@ -560,8 +591,9 @@ button:focus-visible {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 32px 28px 40px;
+  padding: 32px 34px 40px;
   overflow: hidden;
+  container-type: size;
   background:
     radial-gradient(65% 65% at 50% 48%, var(--table-glow-center) 0%, var(--table-canvas) 62%, var(--ground) 100%);
 }
@@ -590,7 +622,7 @@ button:focus-visible {
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  gap: clamp(16px, 4vw, 52px);
+  gap: clamp(14px, 4cqw, 52px);
   width: 100%;
 }
 
@@ -603,7 +635,7 @@ button:focus-visible {
 
 .spread-slot {
   position: relative;
-  width: clamp(112px, min(16vw, calc((100vh - 230px) * 100 / 172)), 196px);
+  width: clamp(72px, min(calc((100cqw - 2 * clamp(14px, 4cqw, 52px)) / 3), calc((100cqh - 110px) * 100 / 172)), 196px);
   aspect-ratio: 100 / 172;
   border-radius: 12px;
   border: 1px dashed var(--gold-border-soft);
@@ -828,15 +860,15 @@ button:focus-visible {
 
 .card-action-capsule {
   position: absolute;
-  bottom: -18px;
+  bottom: -14px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 6;
-  height: 36px;
-  padding: 0 22px;
+  height: 28px;
+  padding: 0 14px;
   border-radius: 999px;
-  font-size: 13px;
-  letter-spacing: 2.4px;
+  font-size: 12px;
+  letter-spacing: 1.2px;
   white-space: nowrap;
   box-shadow: 0 8px 20px rgba(2, 6, 14, 0.65);
   transition: transform 0.14s ease, border-color 0.16s ease, filter 0.16s ease;
@@ -880,6 +912,7 @@ button:focus-visible {
 }
 
 .spread-when-label {
+  white-space: nowrap;
   font-size: 12px;
   color: var(--text-muted);
 }
@@ -1709,7 +1742,7 @@ button:focus-visible {
   }
 }
 
-@media (max-width: 860px) {
+@media (max-width: 1000px) {
   .table-sidebar {
     display: none;
   }
@@ -1717,7 +1750,9 @@ button:focus-visible {
   .compact-deck-bar {
     display: flex;
   }
+}
 
+@media (max-width: 860px) {
   .daily-grid {
     grid-template-columns: 1fr;
     justify-items: center;
@@ -1725,6 +1760,24 @@ button:focus-visible {
 
   .daily-spacer {
     display: none;
+  }
+}
+
+@container (max-width: 640px) or (max-height: 680px) {
+  .compass-ornament {
+    display: none;
+  }
+}
+
+@container (max-width: 520px) {
+  .card-arcana-name {
+    font-size: 10px;
+    letter-spacing: 1px;
+  }
+
+  .spread-pos-label {
+    letter-spacing: 3px;
+    padding-left: 3px;
   }
 }
 
