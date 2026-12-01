@@ -25,6 +25,10 @@ import {
 
 const viewBridge = typeof window !== 'undefined' ? window.blockView : null;
 
+if (typeof navigator !== 'undefined' && /Mac/.test(navigator.userAgent)) {
+  document.documentElement.dataset.mac = '';
+}
+
 const appState = {
   locale: 'zh',
   room: 'table',

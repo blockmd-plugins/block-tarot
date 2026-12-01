@@ -46,7 +46,9 @@
   --font-roman: "Cormorant Garamond", Georgia, "Times New Roman", "Songti SC", serif;
   --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
 
-  --topbar-h: 44px;
+  --topbar-h: 36px;
+  --topbar-inset-left: var(--block-titlebar-inset-left, 0px);
+  --topbar-inset-right: var(--block-titlebar-inset-right, 0px);
   --sidebar-w: 260px;
   --aside-w: 320px;
   --deck-aside-w: 380px;
@@ -111,10 +113,28 @@ button:focus-visible {
   gap: 12px;
   height: var(--topbar-h);
   flex-shrink: 0;
-  padding: 0 16px;
   background: var(--chrome-bar);
   border-bottom: 1px solid var(--gold-border-hair);
   z-index: 20;
+  --app-region: drag;
+}
+
+.tarot-topbar button,
+.tarot-topbar .locale-pill {
+  --app-region: no-drag;
+}
+
+.tarot-topbar .chrome-btn {
+  height: 26px;
+}
+
+.tarot-topbar .locale-opt {
+  height: 20px;
+}
+
+/* Older Block builds do not provide the insets. */
+:root[data-mac] {
+  --topbar-inset-left: var(--block-titlebar-inset-left, 82px);
 }
 
 .tarot-topbar::after {
@@ -122,7 +142,7 @@ button:focus-visible {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 3px;
+  bottom: 1px;
   height: 1px;
   background: var(--gold-border-sub);
   pointer-events: none;
@@ -133,11 +153,16 @@ button:focus-visible {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-width: 240px;
-  flex-shrink: 0;
+  flex: 1 0 0;
+  min-width: max-content;
+}
+
+.topbar-left {
+  padding-left: max(16px, var(--topbar-inset-left));
 }
 
 .topbar-right {
+  padding-right: max(16px, var(--topbar-inset-right));
   justify-content: flex-end;
 }
 
@@ -147,7 +172,7 @@ button:focus-visible {
   justify-content: center;
   gap: 4px;
   height: 100%;
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-width: 0;
 }
 
@@ -1700,11 +1725,6 @@ button:focus-visible {
 
   .daily-spacer {
     display: none;
-  }
-
-  .topbar-left,
-  .topbar-right {
-    min-width: auto;
   }
 }
 
