@@ -234,7 +234,6 @@ function renderTopbarHtml() {
       <button type="button" class="chrome-btn" data-action="close-stage" aria-label="${esc(t('回到写作', 'Back to Writing'))}">
         ${renderIconSvg('chevron_left')}
         <span>${esc(t('回到写作', 'Back to Writing'))}</span>
-        <span class="keycap">Esc</span>
       </button>
     </div>
     <nav class="topbar-nav" aria-label="${esc(t('塔罗房间', 'Tarot Rooms'))}">
@@ -245,13 +244,9 @@ function renderTopbarHtml() {
         .join('')}
     </nav>
     <div class="topbar-right">
-      <div class="locale-pill" role="group" aria-label="${esc(t('语言切换', 'Language'))}">
-        <button type="button" class="locale-opt ${!en ? 'is-active' : ''}" data-action="set-locale" data-locale="zh">中</button>
-        <button type="button" class="locale-opt ${en ? 'is-active' : ''}" data-action="set-locale" data-locale="en">EN</button>
-      </div>
-      <button type="button" class="chrome-btn ${appState.skinEnabled ? 'is-active' : ''}" data-action="toggle-skin">
+      <button type="button" class="chrome-btn" data-action="set-locale" data-locale="${en ? 'zh' : 'en'}" aria-label="${esc(t('切换到英文', 'Switch to Chinese'))}" title="${esc(t('切换到英文', 'Switch to Chinese'))}">${en ? 'EN' : '中'}</button>
+      <button type="button" class="chrome-btn ${appState.skinEnabled ? 'is-active' : ''}" data-action="toggle-skin" aria-pressed="${appState.skinEnabled}" aria-label="${esc(skinLabel)}" title="${esc(skinLabel)}">
         ${renderIconSvg('moon')}
-        <span>${esc(skinLabel)}</span>
       </button>
     </div>
   </header>`;
