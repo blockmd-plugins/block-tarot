@@ -28,6 +28,37 @@ export const MAJOR_ARCANA = [
   { id: 21, key: 'world', num: 'XXI', nameZh: '世界', nameEn: 'The World', roleZh: '闭环、圆满与想清楚再开口', roleEn: 'Completion and wholeness', revZh: '只差最后收尾却迟迟不落幕', revEn: 'One final stroke left undone' },
 ];
 
+export const SPREAD_ANGLES = [
+  {
+    id: 'thread',
+    zh: '线索呼应',
+    en: 'Shared Threads',
+    promptZh: '找出这些笔记里反复出现的问题或想法，说清它怎样从一篇延续到下一篇。只有一篇时，找出文中前后呼应的线索。',
+    promptEn: 'Find a recurring question or idea and show how it carries from one note to the next. With one note, look for an idea that connects two parts of it.',
+  },
+  {
+    id: 'prune',
+    zh: '删繁就简',
+    en: 'Prune the Draft',
+    promptZh: '指出此刻可以舍弃的一处枝节，以及最值得留下的一条核心判断。',
+    promptEn: 'Name one detail you could cut now and the central claim most worth keeping.',
+  },
+  {
+    id: 'contrast',
+    zh: '视角对照',
+    en: 'Contrast Perspectives',
+    promptZh: '从牌的正逆位或笔记写作时间的差异出发，找出一条容易被忽略的反直觉观察。',
+    promptEn: 'Use the contrast between card orientations or between notes written at different times to find one counterintuitive observation.',
+  },
+  {
+    id: 'next_step',
+    zh: '落笔行动',
+    en: 'Next Step',
+    promptZh: '给出今天就能动笔完成的最小一步，说明该在哪一篇里写什么。',
+    promptEn: 'Suggest the smallest writing step you could finish today, including which note to work in and what to write.',
+  },
+];
+
 export function isEnLocale(locale) {
   return String(locale || '').toLowerCase().startsWith('en');
 }
@@ -255,6 +286,7 @@ export function buildDeckNotes(
 ) {
   const cleanActive = activePath ? cleanNotePath(activePath) : '';
   const out = [];
+  const snippets = new Map();
 
   const walk = (list) => {
     if (!Array.isArray(list)) return;
@@ -275,16 +307,19 @@ export function buildDeckNotes(
       const size = Number(e.size ?? e.Size ?? 0);
       const isActive = Boolean(cleanActive && clean === cleanActive);
 
-      let arcanaId;
-      if (overrides && Object.prototype.hasOwnProperty.call(overrides, clean)) {
-        arcanaId = Number(overrides[clean]);
-      } else {
-        const snippet = typeof readSnippet === 'function' ? String(readSnippet(clean) || '') : '';
-        arcanaId = assignArcana(clean, title, snippet, modUnix, size, nowMs);
+      const hasOverride = overrides && Object.prototype.hasOwnProperty.call(overrides, clean);
+      let snippet = '';
+      if (typeof readSnippet === 'function' && (!hasOverride || size <= 24)) {
+        if (!snippets.has(clean)) {
+          snippets.set(clean, String(readSnippet(clean) || ''));
+        }
+        snippet = snippets.get(clean);
       }
-
-      const isEmpty = size <= 24;
-      const when = formatRelativeTime(modUnix, isEmpty, isActive && Boolean(activeDirty), nowMs, locale);
+      const arcanaId = hasOverride
+        ? Number(overrides[clean])
+        : assignArcana(clean, title, snippet, modUnix, size, nowMs);
+      const isEmpty = size <= 24 && snippet.trim().length < 6;
+      const isDirty = isActive && Boolean(activeDirty);
       out.push({
         path: clean,
         title,
@@ -292,9 +327,9 @@ export function buildDeckNotes(
         modUnix,
         size,
         isEmpty,
-        isDirty: isActive && Boolean(activeDirty),
+        isDirty,
         isActive,
-        when,
+        when: formatRelativeTime(modUnix, isEmpty, isDirty, nowMs, locale),
       });
     }
   };
@@ -322,34 +357,58 @@ function pickPreferringFresh(pool, prevPath, excludePath, rng) {
 }
 
 export function buildSpreadReadings(sp, locale = 'zh') {
-  if (!sp || !sp.hasCards || !sp.hasCards[0] || !sp.hasCards[1] || !sp.hasCards[2]) {
+  const cards = [0, 1, 2].map((i) => (sp?.hasCards?.[i] ? sp.cards?.[i] : null));
+  const focus = cards[1]?.note ? cards[1] : cards.find((card) => card?.note);
+  if (!focus) {
     return [
       tr(
         locale,
-        '笔记本里还没有牌。先新建一篇笔记写下几行字，牌桌就会亮起来。',
-        'Your deck is empty. Create a note to light up the tarot table.'
+        '笔记本里还没有笔记。新建一篇笔记后就能抽牌。',
+        'There are no notes in this notebook yet. Create one to draw a card.'
       ),
     ];
   }
 
-  const [p, c, f] = sp.cards;
-  const pArc = arcanaById(p.note.arcanaId);
-  const cArc = arcanaById(c.note.arcanaId);
-  const fArc = arcanaById(f.note.arcanaId);
-
-  if (isEnLocale(locale)) {
-    return [
-      `What you wrote in "${p.note.title}" (${pArc.nameEn}) still echoes here: borrow its restraint to sharpen "${c.note.title}", then carry one clear thread forward into "${f.note.title}".`,
-      `${pArc.nameEn} looks back while ${cArc.nameEn} holds the pen today — finish one concrete section of "${c.note.title}" before opening "${f.note.title}" (${fArc.nameEn}).`,
-    ];
+  const { title, isEmpty } = focus.note;
+  const others = cards.filter((card) => card?.note && card !== focus);
+  let thread;
+  if (others.length) {
+    const titlesZh = others.map((card) => `《${card.note.title}》`).join('、');
+    const titlesEn = others.map((card) => `"${card.note.title}"`).join(' and ');
+    thread = tr(
+      locale,
+      `把《${title}》与${titlesZh}放在一起看。哪一个问题可以把它们连起来？`,
+      `Set "${title}" beside ${titlesEn}. What question could connect them?`
+    );
+  } else if (isEmpty) {
+    thread = tr(
+      locale,
+      `从《${title}》的标题出发，想想你最想回答哪个问题。`,
+      `Start with the title of "${title}". What question do you most want to answer?`
+    );
+  } else {
+    thread = tr(
+      locale,
+      `重读《${title}》，找一句最能说明你当初为什么写它的话。`,
+      `Reread "${title}" and find a sentence that captures why you started it.`
+    );
   }
 
-  const pOrient = p.reversed ? '逆位' : '正位';
-  return [
-    `${p.note.when}你在《${p.note.title}》里留下的线索，正好能替《${c.note.title}》删繁就简；把当下这一节落稳，剩下的留给《${f.note.title}》。`,
-    `${pArc.nameZh}${pOrient}提醒你先回头看一眼：《${p.note.title}》与《${c.note.title}》其实牵着同一根线，写完手头这一段，再去翻开《${f.note.title}》（${fArc.nameZh}）。`,
-    `此刻执笔的是${cArc.nameZh}——不必一次写满，先在《${c.note.title}》里写清最关键的一条判断，再让《${f.note.title}》接住你的下一步。`,
-  ];
+  const perspective = others.find((card) => card.reversed !== focus.reversed) || others[0] || focus;
+  const arc = arcanaById(perspective.note.arcanaId);
+  const name = arcanaName(arc, locale);
+  const hint = arcanaRoleHint(arc, perspective.reversed, locale);
+  const orientation = perspective.reversed ? tr(locale, '逆位', 'Reversed') : tr(locale, '正位', 'Upright');
+  const contrast = tr(
+    locale,
+    `${name}${orientation}提示「${hint}」。它让你想到《${title}》里哪个容易忽略的细节？`,
+    `“${hint}” is the prompt from ${name} (${orientation}). What overlooked detail does it bring to mind for "${title}"?`
+  );
+
+  const nextStep = isEmpty
+    ? tr(locale, `今天先在《${title}》写一句你想记住的话。`, `Start "${title}" today with one sentence you want to keep.`)
+    : tr(locale, `从《${title}》挑一句最值得留下的判断，今天给它补一个具体例子。`, `Pick the central claim in "${title}" and add one concrete example today.`);
+  return [thread, contrast, nextStep];
 }
 
 export function drawThreeSpread(notes = [], activePath = '', prevPaths = ['', '', ''], locale = 'zh', rng = Math.random) {
@@ -358,71 +417,66 @@ export function drawThreeSpread(notes = [], activePath = '', prevPaths = ['', ''
     tr(locale, '现在', 'Present'),
     tr(locale, '未来', 'Future'),
   ];
+  const available = Array.isArray(notes) ? notes : [];
+  const cleanActive = cleanNotePath(activePath);
+  const present = (cleanActive && available.find((n) => n.path === cleanActive))
+    || available.reduce((latest, n) => (!latest || n.modUnix > latest.modUnix ? n : latest), null);
 
-  if (!Array.isArray(notes) || notes.length === 0) {
-    return {
-      cards: posLabels.map((position) => ({ position, note: null, reversed: false, actionText: '', metaText: '' })),
-      hasCards: [false, false, false],
-      lines: [
-        tr(
-          locale,
-          '笔记本里还没有牌。先新建一篇笔记写下几行字，牌桌就会亮起来。',
-          'Your deck is empty. Create a note to light up the tarot table.'
-        ),
-      ],
-      ctaTitle: '',
-      ctaPath: '',
-    };
+  let past = null;
+  let future = null;
+  let ctaKind = 'empty';
+  if (present) {
+    ctaKind = present.isEmpty ? 'begin' : (present.isActive ? 'continue' : 'open');
+    const seen = new Set([present.path]);
+    const others = available.filter((n) => {
+      if (seen.has(n.path)) return false;
+      seen.add(n.path);
+      return true;
+    });
+
+    if (others.length === 1) {
+      if (others[0].isEmpty) future = others[0];
+      else past = others[0];
+    } else if (others.length > 1) {
+      const pastPool = [...others].sort((a, b) => {
+        if (a.isEmpty !== b.isEmpty) return a.isEmpty ? 1 : -1;
+        return a.modUnix - b.modUnix;
+      });
+      past = pickPreferringFresh(pastPool, prevPaths[0] || '', '', rng);
+
+      const futurePool = [...others].sort((a, b) => {
+        if (a.isEmpty !== b.isEmpty) return a.isEmpty ? -1 : 1;
+        return a.size - b.size;
+      });
+      future = pickPreferringFresh(futurePool, prevPaths[2] || '', past.path, rng);
+    }
   }
-
-  const cleanActive = activePath ? cleanNotePath(activePath) : '';
-  let presentIdx = 0;
-  if (cleanActive) {
-    const found = notes.findIndex((n) => n.path === cleanActive);
-    if (found >= 0) presentIdx = found;
-  }
-  const present = notes[presentIdx];
-
-  let others = notes.filter((_, i) => !(i === presentIdx && notes.length > 1));
-  if (others.length === 0) others = [present];
-
-  const pastPool = [...others].sort((a, b) => {
-    if (a.isEmpty !== b.isEmpty) return a.isEmpty ? 1 : -1;
-    return a.modUnix - b.modUnix;
-  });
-  const past = pickPreferringFresh(pastPool, prevPaths[0] || '', '', rng);
-
-  const futurePool = [...others].sort((a, b) => {
-    if (a.isEmpty !== b.isEmpty) return a.isEmpty ? -1 : 1;
-    return a.size - b.size;
-  });
-  const future = pickPreferringFresh(futurePool, prevPaths[2] || '', past.path, rng);
 
   const chosen = [past, present, future];
   const cards = chosen.map((n, i) => {
+    const position = posLabels[i];
+    if (!n) return { position, note: null, reversed: false, actionText: '', metaText: '', isWriting: false };
+
     const reversed = i !== 1 && Math.floor(rng() * 4) === 0;
-    let actionText = tr(locale, '重读', 'Reread');
+    const isWriting = i === 1 && Boolean(n.isActive);
+    let actionText;
     if (i === 1) {
-      actionText = tr(locale, '续写', 'Continue');
-    } else if (n.isEmpty) {
-      actionText = tr(locale, '动笔', 'Begin');
+      if (n.isEmpty) actionText = tr(locale, '开始写', 'Start Writing');
+      else actionText = isWriting ? tr(locale, '续写', 'Continue') : tr(locale, '打开', 'Open');
+    } else {
+      actionText = n.isEmpty ? tr(locale, '动笔', 'Begin') : tr(locale, '重读', 'Reread');
     }
     const orient = reversed ? tr(locale, '逆位', 'Reversed') : tr(locale, '正位', 'Upright');
-    return {
-      position: posLabels[i],
-      note: n,
-      reversed,
-      actionText,
-      metaText: `${n.when} · ${orient}`,
-    };
+    return { position, note: n, reversed, actionText, metaText: `${n.when} · ${orient}`, isWriting };
   });
 
   const sp = {
     cards,
-    hasCards: [true, true, true],
+    hasCards: chosen.map(Boolean),
     lines: [],
-    ctaTitle: present.title,
-    ctaPath: present.path,
+    ctaTitle: present?.title ?? '',
+    ctaPath: present?.path ?? '',
+    ctaKind,
   };
   sp.lines = buildSpreadReadings(sp, locale);
   return sp;
@@ -504,33 +558,18 @@ export function pickDailyCard(
   const dc = {
     date: dateStr,
     dateDisplay: formatRitualDate(new Date(nowMs), locale),
+    hasNote: Array.isArray(notes) && notes.length > 0,
     note: null,
     reversed: false,
     excerpt: '',
     doubtQuestions: [],
     lastOpened: '',
+    noteReplaced: false,
   };
 
-  if (!Array.isArray(notes) || notes.length === 0) {
-    dc.note = {
-      path: '',
-      title: tr(locale, '未命名笔记本', 'Empty Notebook'),
-      arcanaId: 0,
-      isEmpty: true,
-      when: tr(locale, '尚未动笔', 'Unwritten'),
-    };
-    dc.excerpt = tr(
-      locale,
-      '「写下今天的第一行字，牌面便会随之显现。」',
-      'Write your first line today and the card will take shape.'
-    );
-    dc.doubtQuestions = buildDoubtQuestions(dc.note, '', locale);
-    dc.lastOpened = tr(locale, '尚未打开', 'Not opened yet');
-    return dc;
-  }
+  if (!dc.hasNote) return dc;
 
   let chosen = null;
-  let foundSaved = false;
   if (savedDaily && savedDaily.date === dateStr && savedDaily.note_path) {
     const cleanSaved = cleanNotePath(savedDaily.note_path);
     const match = notes.find((n) => n.path === cleanSaved);
@@ -540,11 +579,12 @@ export function pickDailyCard(
         chosen.arcanaId = savedDaily.arcana_id;
       }
       dc.reversed = Boolean(savedDaily.reversed);
-      foundSaved = true;
+    } else {
+      dc.noteReplaced = true;
     }
   }
 
-  if (!foundSaved) {
+  if (!chosen) {
     const nonEmpty = notes.filter((n) => !n.isEmpty);
     const pool = nonEmpty.length > 0 ? nonEmpty : notes;
     let seed = 0xcbf29ce484222325n;

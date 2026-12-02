@@ -18,10 +18,6 @@
     "js": "main.js"
   },
   "permissions": [
-    "storage",
-    "ui:titlebar",
-    "ui:commands",
-    "ui:notify",
     "ui:appearance",
     "events:workspace",
     "events:note_saved",
@@ -29,29 +25,13 @@
     "ai:complete"
   ],
   "permission_reasons": {
-    "storage": {
-      "zh": "记住你是否开启了塔罗模式，下次打开软件时自动恢复",
-      "en": "Remember whether Tarot Mode is on so it restores next time you open Block"
-    },
-    "ui:titlebar": {
-      "zh": "在顶栏放一颗月亮按钮，点一下就能切换塔罗模式",
-      "en": "Add a moon button to the top bar to switch Tarot Mode on or off"
-    },
-    "ui:commands": {
-      "zh": "在命令面板加入快捷入口，直接打开牌桌、每日一牌或牌册",
-      "en": "Add Command Palette shortcuts to toggle Tarot Mode or open the card views"
-    },
-    "ui:notify": {
-      "zh": "开启、关闭塔罗模式或切换画面时给出简短提示",
-      "en": "Show a brief notice when switching Tarot Mode or opening a card view"
-    },
     "ui:appearance": {
       "zh": "为编辑区、侧栏、AI 区域和速记小窗换上复古暗金塔罗主题皮肤",
       "en": "Apply the Midnight Copperplate theme skin to the editor, sidebar, AI area, and Quick Note"
     },
     "events:workspace": {
-      "zh": "切换中英文或主题颜色时，让塔罗按钮和界面同步更新",
-      "en": "Keep the Tarot button and views in sync when you switch language or theme"
+      "zh": "打开笔记或切换语言时同步更新牌桌，跟随午夜铜版皮肤状态",
+      "en": "Keep the table in sync when you open a note or change language, and track the Midnight Copperplate skin"
     },
     "events:note_saved": {
       "zh": "保存笔记时自动收录对应的大阿卡纳牌面并刷新牌册收集进度",
@@ -62,8 +42,8 @@
       "en": "Read note titles and excerpts for card draws, Daily Card, and Deck without modifying notes"
     },
     "ai:complete": {
-      "zh": "按需为你串讲三张牌阵的写作启发，或在每日一牌提出反方追问",
-      "en": "Generate writing insights for your 3-card spread or devil's advocate questions on your Daily Card"
+      "zh": "按需解读牌阵，并为每日一牌生成反方追问",
+      "en": "Generate writing insights for your spread or devil's advocate questions for your Daily Card"
     }
   },
   "surfaces": [
@@ -107,20 +87,13 @@
           ]
         },
         "tooltip": {
-          "zh": "塔罗模式",
-          "en": "Tarot Mode"
+          "zh": "打开塔罗牌桌",
+          "en": "Open Tarot Table"
         },
-        "command": "toggle_tarot"
+        "command": "open_table"
       }
     ],
     "commands": [
-      {
-        "id": "toggle_tarot",
-        "title": {
-          "zh": "切换塔罗模式",
-          "en": "Toggle Tarot Mode"
-        }
-      },
       {
         "id": "open_table",
         "title": {
@@ -140,6 +113,13 @@
         "title": {
           "zh": "塔罗模式：打开牌册",
           "en": "Tarot Mode: Open Arcana Deck"
+        }
+      },
+      {
+        "id": "toggle_skin",
+        "title": {
+          "zh": "塔罗模式：切换午夜铜版皮肤",
+          "en": "Tarot Mode: Toggle Midnight Copperplate Skin"
         }
       }
     ]
