@@ -473,8 +473,12 @@ jobs:
             requireCond(actToggle.ok && skinEnabled === true, `${locale}: toggle_skin failed`);
             if (en) checkText(actToggle, "en", "en.action.toggle_skin");
 
+            const cmdToggleSkin = await rpc("plugin.command", { command_id: "toggle_skin" });
+            requireCond(cmdToggleSkin.ok && skinEnabled === false, `${locale}: toggle_skin command failed`);
+            if (en) checkText(cmdToggleSkin, "en", "en.command.toggle_skin");
+
             const cmdToggle = await rpc("plugin.command", { command_id: "toggle_tarot" });
-            requireCond(cmdToggle.ok && skinEnabled === false, `${locale}: toggle_tarot failed`);
+            requireCond(cmdToggle.ok && stageOpen && stageRoom === "table", `${locale}: toggle_tarot failed`);
             if (en) checkText(cmdToggle, "en", "en.command.toggle_tarot");
 
             const cmdTable = await rpc("plugin.command", { command_id: "open_table" });
