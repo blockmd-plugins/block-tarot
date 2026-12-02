@@ -457,11 +457,12 @@ function openStage(room) {
 
 function openRoom(room) {
   const ok = openStage(room);
-  const [zh, en] = ROOM_LABELS[room];
-  const status = ok
-    ? t(`已打开${zh}`, `Opened ${en}`)
-    : t('暂时无法打开塔罗舞台', 'Could not open the Tarot Stage');
-  return { ok, tone: ok ? 'success' : 'warning', status };
+  if (ok) return { ok: true, status: '' };
+  return {
+    ok: false,
+    tone: 'warning',
+    status: t('暂时无法打开塔罗舞台', 'Could not open the Tarot Stage'),
+  };
 }
 
 function buildSettingsPage(status = '') {
