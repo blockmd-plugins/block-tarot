@@ -489,7 +489,7 @@ jobs:
             const stFlip = await rpc("plugin.stage_action", { action: "flip_table_card", payload: { index: 0 } });
             requireCond(typeof stFlip.table?.flipped?.[0] === "boolean", `${locale}: flip_table_card failed`);
             const stAi = await rpc("plugin.stage_action", { action: "ai_read_spread", payload: {} });
-            requireCond(stAi.aiUsed === true, `${locale}: ai_read_spread failed`);
+            requireCond(stAi.table?.readingSource === "ai", `${locale}: ai_read_spread failed`);
             const stDaily = await rpc("plugin.stage_action", { action: "flip_daily", payload: { flipped: true } });
             requireCond(stDaily.daily?.flipped === true, `${locale}: flip_daily failed`);
             const stDoubt = await rpc("plugin.stage_action", { action: "ai_daily_doubt", payload: { open: true } });
