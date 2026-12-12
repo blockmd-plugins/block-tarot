@@ -451,14 +451,14 @@ function buildAssets() {
 
   // 7. Small vector icons (viewBox 0 0 24 24)
   const icons = {
-    moon: { type: 'stroke', d: 'M20 14.5A8.5 8.5 0 1 1 9.5 4A7 7 0 0 0 20 14.5Z' },
-    star4: { type: 'stroke', d: 'M12 2L13.8 10.2L22 12L13.8 13.8L12 22L10.2 13.8L2 12L10.2 10.2Z' },
-    chevron_left: { type: 'stroke', d: 'M14.5 6L8.5 12L14.5 18' },
-    quill: { type: 'stroke', d: 'M4 20L5 15L15.5 4.5L19.5 8.5L9 19ZM13.5 6.5L17.5 10.5' },
-    save: { type: 'stroke', d: 'M12 4V15M7 10.5L12 15.5L17 10.5M5 19.5H19' },
-    check: { type: 'stroke', d: 'M5 12.5L10 17L19 7.5' },
-    close: { type: 'stroke', d: 'M6 6L18 18M18 6L6 18' },
-    stop: { type: 'fill', d: 'M6 4.5H18A1.5 1.5 0 0 1 19.5 6V18A1.5 1.5 0 0 1 18 19.5H6A1.5 1.5 0 0 1 4.5 18V6A1.5 1.5 0 0 1 6 4.5Z' },
+    moon: { type: 'stroke', d: 'M20.9 14.5A9.15 9.15 0 1 1 9.5 3.1A8 8 0 0 0 20.9 14.5Z' },
+    star4: { type: 'stroke', d: 'M12 2.4q1.632 7.968 9.6 9.6q-7.968 1.632 -9.6 9.6q-1.632 -7.968 -9.6 -9.6q7.968 -1.632 9.6 -9.6Z' },
+    chevron_left: { type: 'stroke', d: 'M15.1 5.4L8.5 12L15.1 18.6' },
+    quill: { type: 'stroke', d: 'M3.2 20.8L4.5 15.45L16.1 3.85Q17.45 2.5 18.8 3.85L20.15 5.2Q21.5 6.55 20.15 7.9L8.55 19.5ZM13.9 6.1L17.9 10.1' },
+    save: { type: 'stroke', d: 'M12 3.2V15.2M6.9 10.1L12 15.2L17.1 10.1M4.5 20.3H19.5' },
+    check: { type: 'stroke', d: 'M4.5 12.3L9.5 17.3L19.8 6.7' },
+    close: { type: 'stroke', d: 'M6.1 6.1l11.8 11.8M17.9 6.1l-11.8 11.8' },
+    stop: { type: 'fill', d: 'M7.75 5.2H16.25Q18.8 5.2 18.8 7.75V16.25Q18.8 18.8 16.25 18.8H7.75Q5.2 18.8 5.2 16.25V7.75Q5.2 5.2 7.75 5.2Z' },
   };
 
   // 8. All 22 Major Arcana glyphs (viewBox 0 0 100 140)
